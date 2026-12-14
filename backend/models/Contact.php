@@ -17,12 +17,16 @@ class Contact
                 u.name,
                 u.phone,
                 u.profile_picture,
+                u.bio,
+                u.last_seen,
+                (u.last_seen IS NOT NULL AND TIMESTAMPDIFF(SECOND, u.last_seen, NOW()) <= 15) AS is_online,
                 c.alias_name,
                 CASE WHEN c.id IS NOT NULL AND c.deleted_at IS NULL THEN 1 ELSE 0 END AS is_saved,
                 lm.message AS last_message,
                 lm.image AS last_image,
                 lm.file AS last_file,
                 lm.sender_id AS last_sender_id,
+                lm.is_read AS last_is_read,
                 lm.created_at AS last_message_at,
                 (
                     SELECT COUNT(*)

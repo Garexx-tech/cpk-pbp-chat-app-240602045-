@@ -12,16 +12,33 @@ class Message
     {
         $db = DB::getInstance();
         $sql = '
-            SELECT id, sender_id, receiver_id, message, image, file, is_read, created_at
-            FROM messages
-            WHERE deleted_at IS NULL
-              AND id > :after_id
+            SELECT
+                m.id,
+                m.sender_id,
+                m.receiver_id,
+                m.reply_to_id,
+                m.message,
+                m.image,
+                m.file,
+                m.is_read,
+                m.is_edited,
+                m.created_at,
+                rm.message AS reply_message,
+                rm.image AS reply_image,
+                rm.file AS reply_file,
+                ru.name AS reply_sender_name,
+                rm.sender_id AS reply_sender_id
+            FROM messages m
+            LEFT JOIN messages rm ON rm.id = m.reply_to_id
+            LEFT JOIN users ru ON ru.id = rm.sender_id
+            WHERE m.deleted_at IS NULL
+              AND m.id > :after_id
               AND (
-                  (sender_id = :u1 AND receiver_id = :p1)
+                  (m.sender_id = :u1 AND m.receiver_id = :p1)
                   OR
-                  (sender_id = :p2 AND receiver_id = :u2)
+                  (m.sender_id = :p2 AND m.receiver_id = :u2)
               )
-            ORDER BY id ASC
+            ORDER BY m.id ASC
         ';
         $stmt = $db->prepare($sql);
         $stmt->execute([
@@ -57,29 +74,45 @@ class Message
         int $receiverId,
         ?string $message,
         ?string $image = null,
-        ?string $file = null
+        ?string $file = null,
+        ?int $replyToId = null
     ): array {
         $db = DB::getInstance();
         $stmt = $db->prepare(
-            'INSERT INTO messages (sender_id, receiver_id, message, image, file)
-             VALUES (:sender_id, :receiver_id, :message, :image, :file)'
+            'INSERT INTO messages (sender_id, receiver_id, reply_to_id, message, image, file)
+             VALUES (:sender_id, :receiver_id, :reply_to_id, :message, :image, :file)'
         );
         $stmt->execute([
             ':sender_id' => $senderId,
             ':receiver_id' => $receiverId,
+            ':reply_to_id' => $replyToId,
             ':message' => $message,
             ':image' => $image,
             ':file' => $file,
         ]);
 
         $id = (int) $db->lastInsertId();
-        $fetch = $db->prepare(
-            'SELECT id, sender_id, receiver_id, message, image, file, is_read, created_at
-             FROM messages WHERE id = :id LIMIT 1'
-        );
+        $fetch = $db->prepare('SELECT * FROM messages WHERE id = :id LIMIT 1');
         $fetch->execute([':id' => $id]);
 
         return $fetch->fetch(\PDO::FETCH_ASSOC) ?: [];
+    }
+
+    public static function updateText(int $messageId, int $senderId, string $newText): bool
+    {
+        $db = DB::getInstance();
+        $stmt = $db->prepare(
+            'UPDATE messages
+             SET message = :message, is_edited = 1
+             WHERE id = :id AND sender_id = :sender_id AND deleted_at IS NULL'
+        );
+        $stmt->execute([
+            ':message' => $newText,
+            ':id' => $messageId,
+            ':sender_id' => $senderId,
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 
     public static function softDelete(int $messageId, int $senderId): bool
@@ -96,5 +129,26 @@ class Message
         ]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    public static function clearChat(int $userId, int $peerId): void
+    {
+        $db = DB::getInstance();
+        $stmt = $db->prepare(
+            'UPDATE messages
+             SET deleted_at = CURRENT_TIMESTAMP
+             WHERE deleted_at IS NULL
+               AND (
+                   (sender_id = :u1 AND receiver_id = :p1)
+                   OR
+                   (sender_id = :p2 AND receiver_id = :u2)
+               )'
+        );
+        $stmt->execute([
+            ':u1' => $userId,
+            ':p1' => $peerId,
+            ':p2' => $peerId,
+            ':u2' => $userId,
+        ]);
     }
 }

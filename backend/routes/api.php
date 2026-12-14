@@ -41,10 +41,12 @@ return static function (Router $router): void {
     $router->put('/api/contacts/{contactUserId}', [ContactController::class, 'update']);
     $router->delete('/api/contacts/{contactUserId}', [ContactController::class, 'destroy']);
 
-    // Kriteria 4: Chat (Pesan Teks, Gambar, File) & Route GET Image/File
+    // Kriteria 4: Chat (Pesan Teks, Gambar, File, Reply, Edit, Clear) & Media Routes
     $router->get('/api/messages/{peerId}', [ChatController::class, 'getMessages']);
     $router->post('/api/messages/{peerId}', [ChatController::class, 'sendMessage']);
+    $router->put('/api/messages/{messageId}', [ChatController::class, 'editMessage']);
     $router->delete('/api/messages/{messageId}', [ChatController::class, 'deleteMessage']);
+    $router->delete('/api/messages/clear/{peerId}', [ChatController::class, 'clearChat']);
     $router->get('/api/images/{filename}', [ChatController::class, 'getImage']);
     $router->get('/api/files/{filename}', [ChatController::class, 'getFile']);
 };

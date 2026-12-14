@@ -54,11 +54,15 @@ class ChatController
 
         $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
         $text = '';
+        $replyToId = null;
         $imageFilename = null;
         $fileFilename = null;
 
         if (str_contains($contentType, 'multipart/form-data')) {
             $text = trim((string) ($_POST['message'] ?? ''));
+            if (!empty($_POST['reply_to_id']) && is_numeric($_POST['reply_to_id'])) {
+                $replyToId = (int) $_POST['reply_to_id'];
+            }
 
             if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
                 $imageFilename = self::handleUpload(
@@ -96,6 +100,9 @@ class ChatController
                 responseJson(statusCode: 400, message: 'JSON tidak valid.');
             }
             $text = trim((string) ($data['message'] ?? ''));
+            if (!empty($data['reply_to_id']) && is_numeric($data['reply_to_id'])) {
+                $replyToId = (int) $data['reply_to_id'];
+            }
         }
 
         if ($text === '' && $imageFilename === null && $fileFilename === null) {
@@ -107,7 +114,8 @@ class ChatController
             $targetId,
             $text !== '' ? $text : null,
             $imageFilename,
-            $fileFilename
+            $fileFilename,
+            $replyToId
         );
 
         responseJson(
@@ -115,6 +123,25 @@ class ChatController
             statusCode: 201,
             message: 'Pesan terkirim'
         );
+    }
+
+    public static function editMessage(string $messageId): void
+    {
+        $user = UserController::requireAuth();
+        $input = file_get_contents('php://input');
+        $data = json_decode($input ?: '{}', true);
+        $newText = trim((string) ($data['message'] ?? ''));
+
+        if ($newText === '') {
+            responseJson(statusCode: 422, message: 'Teks pesan tidak boleh kosong.');
+        }
+
+        $updated = Message::updateText((int) $messageId, (int) $user['id'], $newText);
+        if (!$updated) {
+            responseJson(statusCode: 404, message: 'Pesan tidak ditemukan atau bukan milik Anda.');
+        }
+
+        responseJson(message: 'Pesan berhasil diperbarui');
     }
 
     public static function deleteMessage(string $messageId): void
@@ -127,6 +154,14 @@ class ChatController
         }
 
         responseJson(message: 'Pesan berhasil dihapus');
+    }
+
+    public static function clearChat(string $peerId): void
+    {
+        $user = UserController::requireAuth();
+        Message::clearChat((int) $user['id'], (int) $peerId);
+
+        responseJson(message: 'Riwayat chat berhasil dibersihkan');
     }
 
     public static function getImage(string $filename): void

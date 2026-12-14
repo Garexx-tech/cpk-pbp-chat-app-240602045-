@@ -1,11 +1,373 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>United Chat Team — Red Devils Messenger</title>
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
-<body>
-    asd
+<body class="theme-united">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Halaman Autentikasi -->
+    <section id="auth-screen" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="club-crest">
+                    <img src="assets/united/logo.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                    <svg style="display:none;" viewBox="0 0 120 120" width="68" height="68">
+                        <circle cx="60" cy="60" r="55" fill="#da291c" stroke="#fbe122" stroke-width="5"/>
+                        <circle cx="60" cy="60" r="42" fill="#111111" stroke="#fbe122" stroke-width="2"/>
+                        <path d="M38 35 H82 V64 C82 80 60 92 60 92 C60 92 38 80 38 64 Z" fill="#da291c" stroke="#fbe122" stroke-width="2.5"/>
+                        <text x="60" y="66" text-anchor="middle" fill="#fbe122" font-size="16" font-weight="900">MUFC</text>
+                    </svg>
+                </div>
+                <h1>United Chat Team</h1>
+                <p>Manchester, England • Red Devils Messenger</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" id="tab-login" class="tab-btn active">Masuk</button>
+                <button type="button" id="tab-register" class="tab-btn">Daftar Baru</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-phone">Nomor Telepon</label>
+                    <input type="text" id="login-phone" placeholder="Contoh: 081234567890" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Masuk ke Ruang Ganti</button>
+            </form>
+
+            <form id="register-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="reg-name">Nama Pemain / Suporter</label>
+                    <input type="text" id="reg-name" placeholder="Nama tampilan Anda" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Nomor Telepon</label>
+                    <input type="text" id="reg-phone" placeholder="Contoh: 081234567890" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Gabung United Chat</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Aplikasi Utama -->
+    <main id="app-screen" class="app-container hidden">
+        <!-- Sidebar Kiri -->
+        <aside class="sidebar">
+            <header class="sidebar-header">
+                <div class="user-profile-trigger" id="btn-open-profile" title="Klik untuk Pengaturan Profil">
+                    <div class="avatar-wrap">
+                        <img id="my-avatar" src="" alt="Avatar" class="avatar">
+                        <span class="online-dot"></span>
+                    </div>
+                    <div class="user-meta">
+                        <div class="name-row">
+                            <strong id="my-name">-</strong>
+                            <span id="my-vip-badge" class="vip-badge hidden">VIP</span>
+                        </div>
+                        <small id="my-bio">Glory Glory Man United</small>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button type="button" id="btn-open-add-contact" class="icon-btn" title="Chat Baru / Tambah Kontak">💬</button>
+                    <button type="button" id="btn-open-settings" class="icon-btn" title="Settings (Tema, Wallpaper, VIP)">⚙️</button>
+                    <button type="button" id="btn-logout" class="icon-btn" title="Keluar">🚪</button>
+                </div>
+            </header>
+
+            <!-- Brand Banner Klub -->
+            <div class="club-strip">
+                <img src="assets/united/logo.png" alt="" class="strip-logo" onerror="this.style.display='none'">
+                <span>UNITED CHAT TEAM • OLD TRAFFORD</span>
+            </div>
+
+            <div class="search-box">
+                <div class="search-inner">
+                    <span>🔍</span>
+                    <input type="text" id="search-contact" placeholder="Cari anggota tim atau kontak...">
+                </div>
+            </div>
+
+            <div class="filter-pills">
+                <button type="button" class="pill active" data-filter="all">Semua</button>
+                <button type="button" class="pill" data-filter="unread">Belum Dibaca</button>
+                <button type="button" class="pill" data-filter="saved">Kontak</button>
+            </div>
+
+            <div id="conversation-list" class="conversation-list"></div>
+        </aside>
+
+        <!-- Area Tengah: Ruang Percakapan -->
+        <section id="chat-area" class="chat-area">
+            <!-- Layar Awal: Gambar Bendera MU atau Emblem Otomatis -->
+            <div id="chat-empty" class="chat-empty">
+                <img
+                    id="empty-bg-img"
+                    src="assets/united/bg-empty.png"
+                    alt="Once A Red Always A Red"
+                    class="empty-bg-img"
+                >
+                <div id="empty-fallback" class="empty-fallback hidden">
+                    <div class="empty-motto">ONCE A RED<br>ALWAYS A RED</div>
+                    <svg viewBox="0 0 220 240" width="200" height="220">
+                        <circle cx="110" cy="120" r="100" fill="#da291c" stroke="#fbe122" stroke-width="8"/>
+                        <circle cx="110" cy="120" r="78" fill="#121212" stroke="#fbe122" stroke-width="3"/>
+                        <text x="110" y="34" text-anchor="middle" fill="#fbe122" font-size="14" font-weight="800" letter-spacing="2">MANCHESTER</text>
+                        <text x="110" y="214" text-anchor="middle" fill="#fbe122" font-size="15" font-weight="800" letter-spacing="3">UNITED</text>
+                        <path d="M68 68 H152 V124 C152 154 110 176 110 176 C110 176 68 154 68 124 Z" fill="#da291c" stroke="#fbe122" stroke-width="4"/>
+                        <path d="M72 72 H148 V100 H72 Z" fill="#fbe122"/>
+                        <polygon points="110,75 94,96 126,96" fill="#da291c"/>
+                        <path d="M110 108 V162 M95 114 V134 C95 142 125 142 125 134 V114" fill="none" stroke="#fbe122" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="110" cy="126" r="6" fill="#fbe122"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Ruang Chat Aktif -->
+            <div id="chat-active" class="chat-active hidden">
+                <header class="chat-header">
+                    <div class="peer-info" id="btn-toggle-contact-info" title="Klik untuk melihat Info Kontak">
+                        <button type="button" id="btn-back-mobile" class="icon-btn mobile-only">⬅️</button>
+                        <div class="avatar-wrap">
+                            <img id="peer-avatar" src="" alt="Peer Avatar" class="avatar">
+                            <span id="peer-online-dot" class="online-dot hidden"></span>
+                        </div>
+                        <div>
+                            <strong id="peer-display-name">-</strong>
+                            <small id="peer-status-text">Offline</small>
+                        </div>
+                    </div>
+                    <div class="peer-actions">
+                        <button type="button" id="btn-search-msg" class="icon-btn" title="Cari pesan dalam chat">🔍</button>
+                        <button type="button" id="btn-info-drawer" class="icon-btn" title="Info Kontak">ℹ️</button>
+                    </div>
+                </header>
+
+                <!-- Bar Pencarian Pesan Dalam Chat -->
+                <div id="in-chat-search" class="in-chat-search hidden">
+                    <input type="text" id="input-search-msg" placeholder="Cari teks pesan di percakapan ini...">
+                    <button type="button" id="btn-close-search-msg" class="icon-btn">✖️</button>
+                </div>
+
+                <div id="message-container" class="message-container"></div>
+
+                <!-- Bar Balas Pesan -->
+                <div id="reply-preview-bar" class="reply-preview-bar hidden">
+                    <div class="reply-preview-content">
+                        <strong id="reply-preview-sender">Membalas...</strong>
+                        <p id="reply-preview-text">-</p>
+                    </div>
+                    <button type="button" id="btn-cancel-reply" class="icon-btn">✖️</button>
+                </div>
+
+                <!-- Preview Lampiran Gambar/File -->
+                <div id="attachment-preview" class="attachment-preview hidden">
+                    <span id="attachment-label">Lampiran siap dikirim</span>
+                    <button type="button" id="btn-clear-attachment" class="icon-btn">✖️</button>
+                </div>
+
+                <!-- Picker Emoji & Stiker VIP -->
+                <div id="emoji-sticker-picker" class="picker-popover hidden">
+                    <div class="picker-tabs">
+                        <button type="button" class="picker-tab active" data-pane="pane-emoji">😊 Emoji</button>
+                        <button type="button" class="picker-tab" data-pane="pane-sticker">👑 Stiker VIP MU</button>
+                    </div>
+                    <div id="pane-emoji" class="emoji-grid"></div>
+                    <div id="pane-sticker" class="sticker-pane hidden">
+                        <div id="sticker-lock-banner" class="sticker-lock-banner">
+                            <span>🔒 Khusus Member <strong>United VIP</strong></span>
+                            <button type="button" id="btn-go-vip" class="btn btn-sm btn-gold">Buka VIP</button>
+                        </div>
+                        <div id="sticker-grid" class="sticker-grid"></div>
+                    </div>
+                </div>
+
+                <form id="message-form" class="message-input-bar">
+                    <button type="button" id="btn-toggle-picker" class="icon-btn" title="Emoji & Stiker VIP">😊</button>
+
+                    <label for="input-image" class="icon-btn attach-btn" title="Kirim Foto/Gambar">🖼️</label>
+                    <input type="file" id="input-image" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
+
+                    <label for="input-file" class="icon-btn attach-btn" title="Kirim Dokumen">📎</label>
+                    <input type="file" id="input-file" accept=".pdf,.doc,.docx,.txt,.zip" class="hidden">
+
+                    <input type="text" id="input-message" placeholder="Ketik pesan ke tim..." autocomplete="off">
+                    <button type="submit" class="btn-send" title="Kirim Pesan">➤</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Panel Kanan: Info Kontak Drawer -->
+        <aside id="contact-info-drawer" class="info-drawer hidden">
+            <header class="drawer-header">
+                <button type="button" id="btn-close-drawer" class="icon-btn">✖️</button>
+                <strong>Info Kontak</strong>
+            </header>
+            <div class="drawer-body">
+                <div class="drawer-profile">
+                    <img id="drawer-avatar" src="" alt="Avatar" class="avatar-xl">
+                    <h3 id="drawer-name">-</h3>
+                    <p id="drawer-phone">-</p>
+                </div>
+                <div class="drawer-card">
+                    <small>Info / Bio</small>
+                    <p id="drawer-bio">Ada</p>
+                </div>
+                <div class="drawer-card">
+                    <small>Media Bersama (<span id="shared-media-count">0</span>)</small>
+                    <div id="shared-media-grid" class="shared-media-grid"></div>
+                </div>
+                <div class="drawer-actions">
+                    <button type="button" id="btn-edit-alias" class="btn btn-secondary btn-block">✏️ Ubah Nama Alias Kontak</button>
+                    <button type="button" id="btn-clear-chat" class="btn btn-secondary btn-block">🧹 Bersihkan Riwayat Chat</button>
+                    <button type="button" id="btn-delete-contact" class="btn btn-danger btn-block">🗑️ Hapus Kontak</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- MODAL SETTINGS TERPUSAT (Ala WhatsApp Web) -->
+    <div id="modal-settings" class="modal hidden">
+        <div class="modal-card settings-modal">
+            <div class="modal-header">
+                <h3>⚙️ Settings — United Chat Team</h3>
+                <button type="button" class="icon-btn close-modal" data-target="modal-settings">✖️</button>
+            </div>
+
+            <div class="settings-nav">
+                <button type="button" class="s-nav-btn active" data-stab="stab-profile">👤 Profil</button>
+                <button type="button" class="s-nav-btn" data-stab="stab-appearance">🎨 Tema &amp; Wallpaper</button>
+                <button type="button" class="s-nav-btn" data-stab="stab-vip">👑 United VIP</button>
+            </div>
+
+            <!-- Tab 1: Profil -->
+            <div id="stab-profile" class="settings-pane">
+                <form id="profile-form">
+                    <div class="profile-preview-box">
+                        <img id="edit-avatar-preview" src="" alt="Preview" class="avatar-lg">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-name">Nama Tampilan</label>
+                        <input type="text" id="edit-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-bio">Info / Bio Status</label>
+                        <input type="text" id="edit-bio" maxlength="150" placeholder="Contoh: Glory Glory Man United">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-avatar-file">Ganti Foto Profil (JPG/PNG/WEBP, Maks 2MB)</label>
+                        <input type="file" id="edit-avatar-file" accept="image/jpeg,image/png,image/webp">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Simpan Profil</button>
+                </form>
+            </div>
+
+            <!-- Tab 2: Tema & Wallpaper Chat -->
+            <div id="stab-appearance" class="settings-pane hidden">
+                <div class="form-group">
+                    <label>Tema Tampilan Aplikasi</label>
+                    <div class="theme-selector">
+                        <button type="button" class="theme-opt" data-theme="united">🔴 Merah Kehitaman (Official)</button>
+                        <button type="button" class="theme-opt" data-theme="dark">🌑 Mode Malam</button>
+                        <button type="button" class="theme-opt" data-theme="light">☀️ Mode Terang</button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:16px;">
+                    <label>Wallpaper Ruang Chat</label>
+                    <div class="wallpaper-grid">
+                        <button type="button" class="wp-option" data-wp="mu-heart">
+                            <span class="wp-swatch" style="background:#000 url('assets/united/wp-heart.png') center/cover;">❤️</span>
+                            <span>United Heart</span>
+                        </button>
+                        <button type="button" class="wp-option" data-wp="mu-crimson">
+                            <span class="wp-swatch" style="background:linear-gradient(135deg,#991b1b,#09090b);">🔴</span>
+                            <span>Old Trafford</span>
+                        </button>
+                        <button type="button" class="wp-option" data-wp="dark">
+                            <span class="wp-swatch" style="background:#0b141a;">🌑</span>
+                            <span>Hitam Pekat</span>
+                        </button>
+                        <button type="button" class="wp-option" data-wp="default">
+                            <span class="wp-swatch" style="background:#efeae2;">💬</span>
+                            <span>Klasik Terang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:14px;">
+                    <label for="custom-wallpaper-file">Unggah Foto Wallpaper Sendiri:</label>
+                    <input type="file" id="custom-wallpaper-file" accept="image/jpeg,image/png,image/webp">
+                </div>
+            </div>
+
+            <!-- Tab 3: United VIP Premium -->
+            <div id="stab-vip" class="settings-pane hidden">
+                <div class="vip-card">
+                    <div class="vip-card-head">
+                        <span class="vip-crown">👑</span>
+                        <div>
+                            <h4>Red Devils VIP Membership</h4>
+                            <p id="vip-status-desc">Status: Member Reguler</p>
+                        </div>
+                    </div>
+                    <ul class="vip-perks">
+                        <li>✅ Lencana <strong>VIP</strong> emas di samping nama profil</li>
+                        <li>✅ Akses penuh 5 Stiker Eksklusif Pemain &amp; Meme Manchester United</li>
+                        <li>✅ Bingkai avatar khusus merah-emas</li>
+                    </ul>
+                    <div id="vip-activate-box">
+                        <div class="form-group">
+                            <label for="vip-code-input">Kode Aktivasi VIP (Gunakan: <strong>GGMU1878</strong>)</label>
+                            <input type="text" id="vip-code-input" placeholder="Masukkan kode GGMU1878" value="GGMU1878">
+                        </div>
+                        <button type="button" id="btn-activate-vip" class="btn btn-gold btn-block">Aktifkan United VIP Sekarang</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Kontak & Direktori -->
+    <div id="modal-add-contact" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Chat Baru / Tambah Kontak</h3>
+                <button type="button" class="icon-btn close-modal" data-target="modal-add-contact">✖️</button>
+            </div>
+            <form id="add-contact-form">
+                <div class="form-group">
+                    <label for="contact-phone">Nomor Telepon</label>
+                    <input type="text" id="contact-phone" placeholder="Masukkan nomor telepon terdaftar..." required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-alias">Nama Alias (Opsional)</label>
+                    <input type="text" id="contact-alias" placeholder="Nama panggilan kontak">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal" data-target="modal-add-contact">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan &amp; Mulai Chat</button>
+                </div>
+            </form>
+
+            <div class="directory-section">
+                <h4>Semua Anggota Terdaftar</h4>
+                <div id="user-directory-list" class="directory-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lightbox Preview Gambar -->
+    <div id="modal-lightbox" class="modal hidden">
+        <div class="lightbox-box">
+            <button type="button" class="lightbox-close close-modal" data-target="modal-lightbox">✖️</button>
+            <img id="lightbox-img" src="" alt="Preview Gambar">
+        </div>
+    </div>
+
+    <script src="app.js?v=6"></script>
 </body>
 </html>
